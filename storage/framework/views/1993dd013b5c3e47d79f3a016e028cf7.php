@@ -1,0 +1,29 @@
+<?php $__env->startSection('title','Rentals'); ?><?php $__env->startSection('page_title','Rentals'); ?>
+<?php $__env->startSection('content'); ?>
+<div class="d-flex justify-content-between mb-4"><p class="text-muted mb-0">Manage vehicle rentals.</p><a href="<?php echo e(route('rentals.create')); ?>" class="btn btn-primary rounded-pill">New Rental</a></div>
+<div class="card filter-card border-0 mb-4"><div class="card-body p-3"><form method="GET" class="row g-2">
+<div class="col-md-3"><select name="status" class="form-select"><option value="">All Statuses</option><?php $__currentLoopData = ['reserved','active','completed','cancelled']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $s): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($s); ?>" <?php if(request('status')===$s): echo 'selected'; endif; ?>><?php echo e(ucfirst($s)); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></select></div>
+<div class="col-md-3"><select name="customer_id" class="form-select"><option value="">All Customers</option><?php $__currentLoopData = $customers; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $c): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($c->id); ?>" <?php if(request('customer_id')==$c->id): echo 'selected'; endif; ?>><?php echo e($c->name); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></select></div>
+<div class="col-md-3"><select name="vehicle_id" class="form-select"><option value="">All Vehicles</option><?php $__currentLoopData = $vehicles; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $v): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($v->id); ?>" <?php if(request('vehicle_id')==$v->id): echo 'selected'; endif; ?>><?php echo e($v->displayName()); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></select></div>
+<div class="col-md-3 d-flex gap-2"><button class="btn btn-dark w-100">Filter</button><?php if(request()->anyFilled(['status','customer_id','vehicle_id'])): ?><a href="<?php echo e(route('rentals.index')); ?>" class="btn btn-outline-secondary w-100">Clear</a><?php endif; ?></div>
+</form></div></div>
+<div class="card card-table border-0"><div class="table-responsive"><table class="table mb-0"><thead class="table-light"><tr><th>Vehicle</th><th>Customer</th><th>Start</th><th>End</th><th>Total</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+<?php $__empty_1 = true; $__currentLoopData = $rentals; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rental): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+<tr><td class="fw-bold"><?php echo e($rental->vehicle->displayName()); ?></td><td><?php echo e($rental->customer->name); ?></td><td><?php echo e($rental->start_date->format('M d, Y')); ?></td><td><?php echo e($rental->end_date->format('M d, Y')); ?></td><td>$<?php echo e(number_format($rental->total,2)); ?></td>
+<td><span class="badge <?php echo e($rental->status==='active'?'bg-success-subtle text-success':($rental->status==='reserved'?'bg-warning-subtle text-warning':($rental->status==='completed'?'bg-primary-subtle text-primary':'bg-danger-subtle text-danger'))); ?>"><?php echo e(ucfirst($rental->status)); ?></span></td>
+<td class="text-end">
+<?php if($rental->status==='reserved'): ?>
+<form method="POST" action="<?php echo e(route('rentals.activate',$rental)); ?>" class="d-inline"><?php echo csrf_field(); ?> <?php echo method_field('PATCH'); ?><button class="btn btn-sm btn-outline-success" title="Activate"><i class="fa-solid fa-play"></i> Activate</button></form>
+<form method="POST" action="<?php echo e(route('rentals.cancel',$rental)); ?>" class="d-inline"><?php echo csrf_field(); ?> <?php echo method_field('PATCH'); ?><button class="btn btn-sm btn-outline-warning" title="Cancel"><i class="fa-solid fa-ban"></i></button></form>
+<?php elseif($rental->status==='active'): ?>
+<form method="POST" action="<?php echo e(route('rentals.complete',$rental)); ?>" class="d-inline"><?php echo csrf_field(); ?> <?php echo method_field('PATCH'); ?><button class="btn btn-sm btn-outline-success" title="Complete"><i class="fa-solid fa-check"></i> Complete</button></form>
+<form method="POST" action="<?php echo e(route('rentals.cancel',$rental)); ?>" class="d-inline"><?php echo csrf_field(); ?> <?php echo method_field('PATCH'); ?><button class="btn btn-sm btn-outline-warning" title="Cancel"><i class="fa-solid fa-ban"></i></button></form>
+<?php else: ?>
+<button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal" data-url="<?php echo e(route('rentals.destroy',$rental)); ?>" data-name="rental of <?php echo e($rental->vehicle->plate); ?>"><i class="fa-solid fa-trash"></i></button>
+<?php endif; ?>
+</td></tr>
+<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="7" class="text-center py-4 text-muted">No rentals found.</td></tr><?php endif; ?>
+</tbody></table></div><?php if($rentals->hasPages()): ?><div class="card-footer bg-white"><?php echo e($rentals->links()); ?></div><?php endif; ?></div>
+<?php $__env->stopSection(); ?>
+
+<?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH /Users/mc/Documents/projects/Github/laravel-mysql-car-rental/resources/views/rentals/index.blade.php ENDPATH**/ ?>

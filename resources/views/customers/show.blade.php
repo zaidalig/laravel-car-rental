@@ -1,0 +1,8 @@
+@extends('layouts.app')@section('title',$customer->name)@section('page_title',$customer->name)
+@section('content')
+<div class="card border-0 mb-4 p-4"><div class="d-flex justify-content-between"><div><h5 class="fw-bold mb-1">{{ $customer->name }}</h5><p class="text-muted mb-0">{{ $customer->customer_code }} &middot; {{ $customer->email ?? 'No email' }} &middot; {{ $customer->phone ?? 'No phone' }}</p></div><a href="{{ route('customers.edit',$customer) }}" class="btn btn-outline-primary btn-sm">Edit</a></div></div>
+<div class="row g-4">
+<div class="col-lg-6"><div class="card card-table border-0"><div class="card-header bg-white fw-bold">Active Rentals</div><div class="table-responsive"><table class="table mb-0"><thead class="table-light"><tr><th>Vehicle</th><th>Start</th><th>End</th></tr></thead><tbody>@forelse($activeRentals as $r)<tr><td>{{ $r->vehicle->displayName() }}</td><td>{{ $r->start_date->format('M d, Y') }}</td><td>{{ $r->end_date->format('M d, Y') }}</td></tr>@empty<tr><td colspan="3" class="text-center py-3 text-muted">No active rentals.</td></tr>@endforelse</tbody></table></div></div></div>
+<div class="col-lg-6"><div class="card card-table border-0"><div class="card-header bg-white fw-bold">Past Rentals</div><div class="table-responsive"><table class="table mb-0"><thead class="table-light"><tr><th>Vehicle</th><th>Total</th><th>Status</th></tr></thead><tbody>@forelse($pastRentals as $r)<tr><td>{{ $r->vehicle->displayName() }}</td><td>${{ number_format($r->total,2) }}</td><td><span class="badge bg-light text-dark border">{{ ucfirst($r->status) }}</span></td></tr>@empty<tr><td colspan="3" class="text-center py-3 text-muted">No past rentals.</td></tr>@endforelse</tbody></table></div></div></div>
+</div>
+@endsection

@@ -1,0 +1,20 @@
+<?php $__env->startSection('title','Vehicles'); ?><?php $__env->startSection('page_title','Vehicles'); ?>
+<?php $__env->startSection('content'); ?>
+<div class="d-flex justify-content-between mb-4"><p class="text-muted mb-0">Fleet inventory.</p><a href="<?php echo e(route('vehicles.create')); ?>" class="btn btn-primary rounded-pill">Add Vehicle</a></div>
+<div class="card filter-card border-0 mb-4"><div class="card-body p-3"><form method="GET" class="row g-2 align-items-center">
+<div class="col-md-4"><input name="search" class="form-control" placeholder="Search plate, make, model" value="<?php echo e(request('search')); ?>"></div>
+<div class="col-md-3"><select name="status" class="form-select"><option value="">All Status</option><?php $__currentLoopData = ['available','rented','maintenance']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $s): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><option value="<?php echo e($s); ?>" <?php if(request('status')===$s): echo 'selected'; endif; ?>><?php echo e(ucfirst($s)); ?></option><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></select></div>
+<div class="col-md-3 d-flex gap-2"><button class="btn btn-dark w-100">Filter</button><?php if(request()->anyFilled(['search','status'])): ?><a href="<?php echo e(route('vehicles.index')); ?>" class="btn btn-outline-secondary w-100">Clear</a><?php endif; ?></div>
+</form></div></div>
+<div class="card card-table border-0"><div class="table-responsive"><table class="table mb-0"><thead class="table-light"><tr><th style="width:56px"></th><th>Plate</th><th>Vehicle</th><th>Year</th><th>Daily Rate</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+<?php $__empty_1 = true; $__currentLoopData = $vehicles; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $v): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+<tr>
+<td><?php if($v->photo_path): ?><img src="<?php echo e($v->photoUrl()); ?>" alt="" class="book-cover-thumb rounded"><?php else: ?><span class="book-cover-placeholder rounded d-inline-flex align-items-center justify-content-center text-muted"><i class="fa-solid fa-car"></i></span><?php endif; ?></td>
+<td class="fw-bold"><?php echo e($v->plate); ?></td><td><a href="<?php echo e(route('vehicles.show',$v)); ?>" class="fw-bold text-decoration-none"><?php echo e($v->make); ?> <?php echo e($v->model); ?></a></td><td><?php echo e($v->year); ?></td><td>$<?php echo e(number_format($v->daily_rate,2)); ?></td>
+<td><span class="badge <?php echo e($v->status==='available'?'bg-success-subtle text-success':($v->status==='rented'?'bg-warning-subtle text-warning':'bg-danger-subtle text-danger')); ?>"><?php echo e(ucfirst($v->status)); ?></span></td>
+<td class="text-end"><a href="<?php echo e(route('vehicles.edit',$v)); ?>" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i></a> <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal" data-url="<?php echo e(route('vehicles.destroy',$v)); ?>" data-name="<?php echo e($v->displayName()); ?>"><i class="fa-solid fa-trash"></i></button></td></tr>
+<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><tr><td colspan="7" class="text-center py-4 text-muted">No vehicles found.</td></tr><?php endif; ?>
+</tbody></table></div><?php if($vehicles->hasPages()): ?><div class="card-footer bg-white"><?php echo e($vehicles->links()); ?></div><?php endif; ?></div>
+<?php $__env->stopSection(); ?>
+
+<?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH /Users/mc/Documents/projects/Github/laravel-mysql-car-rental/resources/views/vehicles/index.blade.php ENDPATH**/ ?>
